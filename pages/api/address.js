@@ -5,14 +5,18 @@ import {Address} from "@/models/Address";
 
 export default async function handle(req, res) {
   await mongooseConnect();
-  const {user} = await getServerSession(req, res, authOptions);
+  const session = await getServerSession(req, res, authOptions);
+  const user = session?.user;
+  if (!user?.email) {
+    return res.status(401).json({message:'Inicia sesión'});
+  }
 
   if (req.method === 'PUT') {
     const address = await Address.findOne({userEmail:user.email});
     if (address) {
-      res.json(await Address.findByIdAndUpdate(address._id, req.body));
+      res.json(await Address.findByIdAndUpdate(address._id, {...req.body, userEmail:user.email}));
     } else {
-      res.json(await Address.create({userEmail:user.email, ...req.body}));
+      res.json(await Address.create({...req.body, userEmail:user.email}));
     }
   }
   if (req.method === 'GET') {

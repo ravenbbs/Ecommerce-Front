@@ -5,7 +5,11 @@ import {Order} from "@/models/Order";
 
 export default async function handle(req, res) {
   await mongooseConnect();
-  const {user} = await getServerSession(req, res, authOptions);
+  const session = await getServerSession(req, res, authOptions);
+  const user = session?.user;
+  if (!user?.email) {
+    return res.status(401).json({message:'Inicia sesión'});
+  }
   res.json(
     await Order.find({userEmail:user.email})
   );

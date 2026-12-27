@@ -5,7 +5,11 @@ import {WishedProduct} from "@/models/WishedProduct";
 
 export default async function handle(req, res) {
   await mongooseConnect();
-  const {user} = await getServerSession(req, res, authOptions);
+  const session = await getServerSession(req, res, authOptions);
+  const user = session?.user;
+  if (!user?.email) {
+    return res.status(401).json({message:'Inicia sesión'});
+  }
 
   if (req.method === 'POST') {
     const {product} = req.body;
